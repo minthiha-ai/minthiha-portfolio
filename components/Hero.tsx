@@ -5,7 +5,7 @@ import { TextGenerateEffect } from './ui/text-generate-effect'
 import MagicButton from './MagicButton'
 import { FaLocationArrow } from 'react-icons/fa'
 
-const TECH_PILLS = ['Java', 'Spring Boot', 'Laravel', 'Node.js', 'PostgreSQL', 'AWS']
+const TECH_PILLS = ['Java', 'Spring Boot', 'Laravel', 'React', 'TypeScript', 'PostgreSQL', 'AWS']
 
 const Hero = () => {
     return (
@@ -29,7 +29,7 @@ const Hero = () => {
             <div className="relative z-10 flex justify-center min-h-[85vh] items-center px-4 sm:px-6">
                 <div className="w-full max-w-3xl flex flex-col items-center text-center">
                     <p className="text-sm md:text-base text-white-200/90 uppercase tracking-[0.2em] mb-3">
-                        Senior Backend Engineer · 8+ years
+                        Senior Full Stack Developer · 8+ years
                     </p>
                     <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-4">
                         Hi, I&apos;m{' '}
@@ -40,11 +40,11 @@ const Hero = () => {
                     <div className="mb-6">
                         <TextGenerateEffect
                             className="text-lg sm:text-xl md:text-2xl text-white-200 font-medium max-w-2xl mx-auto"
-                            words="I build production systems in Java & backend—stable under load."
+                            words="I build production systems in Java, Laravel & React—stable under load."
                         />
                     </div>
                     <p className="text-white-200/90 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed mb-8">
-                        Core expertise in <strong className="text-white font-semibold">Java & Backend Systems</strong>. Shipped apps across AgriTech, E-commerce & Video. I write maintainable, typed code and design for scale.
+                        Core expertise in <strong className="text-white font-semibold">Java, Laravel & React/TypeScript</strong>. Shipped apps across AgriTech, E-commerce & Video. I write maintainable, typed code and design for scale.
                     </p>
 
                     <div className="flex flex-wrap justify-center gap-2 mb-10">

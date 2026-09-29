@@ -28,7 +28,7 @@ export const gridItems = [
     {
         id: 3,
         title: "My tech stack",
-        description: "Java, Spring Boot, Laravel, Node.js, AWS, PostgreSQL, Redis. I constantly try to improve.",
+        description: "Java, Spring Boot, Laravel, React, TypeScript, Next.js, GraphQL, AWS, PostgreSQL, Redis. I constantly try to improve.",
         className: "lg:col-span-2 md:col-span-3 md:row-span-2",
         imgClassName: "",
         titleClassName: "justify-center",
@@ -37,8 +37,8 @@ export const gridItems = [
     },
     {
         id: 4,
-        title: "Tech enthusiast with a passion for development.",
-        description: "",
+        title: "Claude Code is part of my daily workflow — plan-first, narrow-scoped, human-reviewed.",
+        description: "Shipped an AI narration feature for WriteVideo at X, Inc.",
         className: "lg:col-span-2 md:col-span-3 md:row-span-1",
         imgClassName: "",
         titleClassName: "justify-start",
@@ -48,8 +48,8 @@ export const gridItems = [
 
     {
         id: 5,
-        title: "Currently building a Jobs Tracker Project",
-        description: "The Inside Scoop",
+        title: "Studying toward the ITPEC Fundamental IT Engineer (FE) Certification — expected Oct 2026",
+        description: "KMD Institute · Myanmar Business and Technology University · National Management Degree College",
         className: "md:col-span-3 md:row-span-2",
         imgClassName: "absolute right-0 bottom-0 md:w-96 w-60",
         titleClassName: "justify-center md:justify-start lg:justify-center",
@@ -74,7 +74,7 @@ export const projects = [
         title: "WriteVideo AI",
         des: "AI-powered video production platform with a global user base. Built with TypeScript and React, integrated with GraphQL backend, and deployed on AWS Amplify and SAM.",
         img: "/p05.png",
-        iconLists: ["/php.svg", "/lara.svg", "/boot.svg", "/jquery.svg"],
+        iconLists: ["/ts.svg", "/react.svg", "/graphql.svg", "/aws.svg"],
         link: "https://xinc.co.jp/writevideo",
     },
     {
@@ -188,17 +188,17 @@ export const companies = [
 export const workExperience = [
     {
         id: 1,
-        title: "Front-end Developer (Full Stack) - X, inc.",
+        title: "Full Stack Developer - X, Inc.",
         timeline: "Apr 2025 – Present",
-        desc: "Core contributor to WriteVideo, a production video-editing platform with a global user base. Architecting complex UI components with TypeScript and React integrated with GraphQL backend. Deploying and managing frontend infrastructure on AWS Amplify and SAM. Identifying and resolving performance bottlenecks and technical debt in a high-traffic codebase.",
+        desc: "Architect editor and timeline UI components in TypeScript and React for WriteVideo, a multi-tenant video-editing platform used across 21+ languages, working against a GraphQL backend. Own deployment across staging, preprod, and production on AWS Amplify, and led the staging environment's migration to Amplify's Gen2 platform. Resolved recurring editor performance issues and helped ship a new AI narration feature, across 72 merged pull requests to date.",
         className: "md:col-span-2",
         thumbnail: "/exp1.svg",
     },
     {
         id: 2,
-        title: "Full Stack Developer - Apexora",
-        timeline: "Jan 2025 – Oct 2025",
-        desc: "Developed backend architecture for mobile and web applications using Laravel. Configured Docker environments and CI/CD pipelines for deployments to DigitalOcean. Bridged backend APIs with React Native mobile frontends to ensure data synchronization.",
+        title: "Freelance Full Stack Developer (Remote)",
+        timeline: "Feb 2024 – Jan 2025",
+        desc: "Delivered independent full-stack projects (Laravel/PHP, React) for freelance clients between roles.",
         className: "md:col-span-2",
         thumbnail: "/exp2.svg",
     },

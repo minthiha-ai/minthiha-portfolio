@@ -1,60 +1,79 @@
-import { workExperience } from '@/data';
-import React from 'react'
-import { Button } from './ui/MovingBorder';
+"use client";
 
-const Experience = () => {
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { LuMinus, LuPlus } from "react-icons/lu";
+
+import { experience, type Role } from "@/data/portfolio";
+import { formatRange } from "@/lib/timeline";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+
+function Entry({ role }: { role: Role }) {
+    const [open, setOpen] = useState(false);
+    const [first, ...rest] = role.points;
+    const moreId = `${role.id}-more`;
+
     return (
-        <div className="py-20 overflow-hidden" id="experience">
-            <h1 className="heading">
-                My
-                <span className="text-purple"> work experience</span>
-            </h1>
-            <div className="mt-12 flex gap-6 overflow-x-auto overflow-y-hidden pb-4 px-1 scroll-smooth snap-x snap-mandatory scrollbar-hide">
-                {workExperience.map((card) => (
-                    <div
-                        key={card.id}
-                        className="flex-shrink-0 w-[85vw] sm:w-[75vw] md:w-[420px] lg:w-[460px] snap-center"
-                    >
-                        <Button
-                            duration={Math.floor(Math.random() * 10000) + 10000}
-                            borderRadius="1.75rem"
-                            style={{
-                                background: "rgb(4,7,29)",
-                                backgroundColor:
-                                    "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
-                                borderRadius: `calc(1.75rem* 0.96)`,
-                            }}
-                            className="w-full h-full min-h-[200px] text-black dark:text-white border-neutral-200 dark:border-slate-800"
+        <li id={role.id} className="relative scroll-mt-24 pb-12 pl-8 last:pb-0 md:grid md:grid-cols-[13rem_1fr] md:gap-10 md:pl-10">
+            <span aria-hidden className={`absolute left-0 top-1.5 size-[9px] rounded-full border ${role.end ? "border-line-strong bg-ink" : "border-accent bg-accent"}`} />
+            <p className="font-mono text-sm tabular-nums text-faint md:pt-0.5">{formatRange(role)}</p>
+            <Reveal className="mt-2 md:mt-0">
+                <h3 className="text-xl font-medium tracking-tight">{role.role}</h3>
+                <p className="mt-1 text-sm text-dim">
+                    {role.company}
+                    {role.place ? ` · ${role.place}` : ""}
+                </p>
+                <p className="mt-4 max-w-2xl leading-relaxed text-dim">{first}</p>
+                {rest.length > 0 && (
+                    <>
+                        <ul id={moreId} hidden={!open} className="mt-3 max-w-2xl space-y-3">
+                            {rest.map((point) => (
+                                <li key={point} className="leading-relaxed text-dim">{point}</li>
+                            ))}
+                        </ul>
+                        <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-controls={moreId}
+                            onClick={() => setOpen(!open)}
+                            className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent hover:underline"
                         >
-                            <div className="flex flex-col sm:flex-row sm:items-center p-4 py-6 md:p-5 lg:p-8 gap-4">
-                                <img
-                                    src={card.thumbnail}
-                                    alt=""
-                                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-lg object-cover flex-shrink-0"
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                                        <h2 className="text-start text-lg md:text-xl font-bold leading-tight">
-                                            {card.title}
-                                        </h2>
-                                        {card.timeline && (
-                                            <span className="text-xs font-medium text-purple/90 bg-purple/10 px-2 py-1 rounded-md whitespace-nowrap">
-                                                {card.timeline}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-start text-white-100 text-sm md:text-base font-medium leading-snug line-clamp-4">
-                                        {card.desc}
-                                    </p>
-                                </div>
-                            </div>
-                        </Button>
-                    </div>
-                ))}
-            </div>
-            <p className="text-center text-white-200/70 text-sm mt-4">Scroll horizontally to explore</p>
-        </div>
+                            {open ? <LuMinus aria-hidden /> : <LuPlus aria-hidden />}
+                            {open ? "Show less" : `${rest.length} more`}
+                            <span className="sr-only"> about {role.company}</span>
+                        </button>
+                    </>
+                )}
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Technologies">
+                    {role.stack.map((item) => (
+                        <li key={item} className="tag">{item}</li>
+                    ))}
+                </ul>
+            </Reveal>
+        </li>
     );
 }
 
-export default Experience
+export default function Experience() {
+    const list = useRef<HTMLDivElement>(null);
+    const reduced = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: list, offset: ["start 70%", "end 70%"] });
+
+    return (
+        <section id="experience" aria-labelledby="experience-title" className="border-y border-line bg-surface/40">
+            <div className="shell py-24 sm:py-32">
+                <SectionHeading id="experience-title" title="Experience" lead="Seven roles since 2017, newest first" />
+                <div ref={list} className="relative">
+                    <div aria-hidden className="absolute bottom-0 left-1 top-2 w-px bg-line" />
+                    <motion.div aria-hidden className="absolute bottom-0 left-1 top-2 w-px origin-top bg-accent" style={{ scaleY: reduced ? 0 : scrollYProgress }} />
+                    <ol>
+                        {experience.map((role) => (
+                            <Entry key={role.id} role={role} />
+                        ))}
+                    </ol>
+                </div>
+            </div>
+        </section>
+    );
+}

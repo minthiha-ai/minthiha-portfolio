@@ -1,36 +1,33 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 
+import { profile } from "@/data/portfolio";
 import "./globals.css";
-import { ThemeProvider } from "./provider";
 
-const inter = Inter({ subsets: ["latin"] });
+const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
+
+const title = `${profile.name} | ${profile.title}`;
+const description = "Senior Full Stack Developer in Bangkok with 8+ years in Java, Laravel, Node.js, React and TypeScript.";
 
 export const metadata: Metadata = {
-    title: "Min Thiha | Senior Full Stack Developer",
-    description: "Senior Full Stack Developer with 8+ years — Java, Spring Boot, Laravel & React/TypeScript. Building scalable systems and full-stack delivery. Bangkok, Thailand.",
+    metadataBase: new URL(profile.site),
+    title,
+    description,
+    alternates: { canonical: "/" },
+    icons: { icon: "/mth-logo.png" },
+    openGraph: { title, description, url: "/", type: "website", images: [{ url: "/og.png", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
 
-export default function RootLayout({
-    children,
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+    themeColor: "#0B0D10",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <head>
-                <link rel="icon" href="/mth-logo.png" sizes="any" />
-            </head>
-            <body className={inter.className}>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="dark"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    {children}
-                </ThemeProvider>
-            </body>
+        <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+            <body>{children}</body>
         </html>
     );
 }

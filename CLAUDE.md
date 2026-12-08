@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Min Thiha's personal portfolio (minthiha.dev): a single-page Next.js 14 (App Router) site in TypeScript and Tailwind, statically exported and deployed on Vercel. `README.md` is the unmodified `create-next-app` boilerplate.
+Min Thiha's personal portfolio (minthiha.dev): a single-page Next.js 14 (App Router) site in TypeScript and Tailwind, statically exported and deployed on Vercel. Pushing `main` deploys the live site. `README.md` is the unmodified `create-next-app` boilerplate.
 
 ## Commands
 
@@ -21,12 +21,14 @@ python3 -m http.server -d out      # serve a production build (pnpm start does n
 
 **Static export only.** No API routes, server actions, middleware or image optimization (`images.unoptimized` is set).
 
-**Content** is all in `data/portfolio.ts`. Facts come from the owner's master resume or direct confirmation; do not invent roles, dates, figures or claims. `aiWorkflow.exploring` holds interests, not shipped experience, and must stay labelled that way. The owner's phone number is not published. Setting `profile.resumeUrl` turns the hero's second button into a resume download.
+**Design: "an engineer's index".** Light only: paper surfaces, index cards, ruled lines, Fraunces headlines with IBM Plex Sans and Mono. Two print inks: `blue` for actions and links, `red` only for what is current. Tokens are in `tailwind.config.ts`; shared classes in `app/globals.css`.
 
-**Timeline.** `lib/timeline.ts` derives clips from `experience` for the hero. `TIMELINE_END` and `yearMarks` are hardcoded so server and client markup match; move them forward when adding later dates. `components/timeline/CareerTimeline.tsx` owns playhead state and picks the view: the three.js `TimelineScene` (lazy loaded, only at 768px and up with WebGL2 and motion allowed) or the DOM `TimelineFlat`. Both are decorative to assistive tech; the range input and role list below them are the accessible interface.
+**Content** is all in `data/portfolio.ts`. Facts come from the owner's master resume or direct confirmation; do not invent roles, dates, figures or claims. `aiWorkflow.exploring` holds interests, not shipped experience. The owner's phone number is not published. Setting `profile.resumeUrl` turns the cover's second button into a resume download.
 
-**Motion** animates only `transform` and `opacity`, and must respect `prefers-reduced-motion`. `Reveal` hides content only after hydration and only below the fold, so the static HTML stays readable.
+**Tags link the page.** `components/trace.tsx` holds one "traced" technology; roles, project cards, the cover chart and the toolbox all react to it by matching `tags` strings exactly. A toolbox item is clickable only if some role or project carries the same tag. `roleId` on a project links it to its experience entry.
 
-**Design tokens** are in `tailwind.config.ts` (dark only, one accent taken from the logo blue). Shared classes (`shell`, `btn-*`, `tag`) are in `app/globals.css`. Navigation targets section ids `work`, `experience`, `skills`, `contact`.
+**Motion** uses no animation library: CSS, plus the View Transitions API through `lib/transition.ts` (instant fallback). The project card and its dialog share a `view-transition-name`, which must be on only one of them at a time. Everything must respect `prefers-reduced-motion`. `Reveal` hides content only after hydration and only below the fold.
+
+**Hardcoded dates.** `lib/timeline.ts` fixes the chart range and `LATEST_YEAR` so server and client markup match; move them forward with new content. Navigation and the header year counter rely on the ids in `sections` and on experience `id`s, listed newest first.
 
 `public/og.png` is a pre-rendered social preview; regenerate it if the name, title or stack line changes.

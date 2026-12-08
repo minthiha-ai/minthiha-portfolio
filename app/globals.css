@@ -4,7 +4,7 @@
 
 @layer base {
     html {
-        color-scheme: dark;
+        color-scheme: light;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -14,19 +14,20 @@
     }
 
     body {
-        @apply bg-ink font-sans text-fg antialiased;
+        @apply bg-paper font-sans text-ink antialiased;
     }
 
-    section[id] {
-        scroll-margin-top: 5rem;
+    section[id],
+    li[id] {
+        scroll-margin-top: 6rem;
     }
 
     :focus-visible {
-        @apply outline outline-2 outline-offset-4 outline-accent;
+        @apply outline outline-2 outline-offset-2 outline-blue;
     }
 
     ::selection {
-        @apply bg-accent text-ink;
+        @apply bg-blue text-card;
     }
 }
 
@@ -35,24 +36,65 @@
         @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
     }
 
+    .label {
+        @apply font-mono text-xs text-muted;
+    }
+
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition duration-200 ease-out active:scale-[0.98];
+        @apply inline-flex min-h-11 items-center justify-center gap-2 border border-ink px-5 font-mono text-sm transition duration-200 ease-out;
     }
 
     .btn-primary {
-        @apply btn bg-fg text-ink hover:bg-white;
+        @apply btn bg-ink text-card shadow-card hover:border-blue hover:bg-blue active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
     }
 
     .btn-secondary {
-        @apply btn border border-line-strong text-fg hover:border-accent hover:bg-surface;
+        @apply btn bg-card text-ink shadow-card hover:text-blue active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
     }
 
-    .tag {
-        @apply rounded border border-line px-2 py-1 font-mono text-xs text-dim;
+    .index-card {
+        @apply border border-ink bg-card shadow-card;
+    }
+
+    /* Graph paper behind the career chart. */
+    .graph {
+        background-image: linear-gradient(to right, rgba(10, 85, 156, 0.1) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(10, 85, 156, 0.1) 1px, transparent 1px);
+        background-size: 16px 16px;
     }
 }
 
-/* One short fade and rise, used on load and on scroll. */
+/* Screenshots print as proofs and develop into colour when inspected. */
+.proof {
+    filter: grayscale(1) sepia(0.25) contrast(0.95);
+    transition: filter 0.4s ease-out;
+}
+
+.group:hover .proof,
+.group:focus-within .proof {
+    filter: none;
+}
+
+@media (hover: none) {
+    .proof {
+        filter: none;
+    }
+}
+
+/* The jumped-to record entry is marked. */
+li:target .record-body {
+    @apply border-blue;
+}
+
+.digit {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes rise {
     from {
         opacity: 0;
@@ -60,9 +102,26 @@
     }
 }
 
+@keyframes draw {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .rise {
         animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .draw {
+        transform-origin: left;
+        animation: draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .reveal {
@@ -72,5 +131,25 @@
     .reveal[data-hidden="true"] {
         opacity: 0;
         transform: translateY(16px);
+    }
+}
+
+/* Reading progress, where scroll-driven animations are supported. */
+.progress {
+    display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+    .progress {
+        display: block;
+        transform-origin: left;
+        animation: progress linear both;
+        animation-timeline: scroll(root);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .digit {
+        transition: none;
     }
 }

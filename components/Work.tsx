@@ -1,113 +1,171 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { LuArrowUpRight } from "react-icons/lu";
+import { useRef, useState } from "react";
+import { LuArrowUpRight, LuX } from "react-icons/lu";
 
-import { filters, projects, repositories, type Category, type Project } from "@/data/portfolio";
+import { experience, filters, profile, projects, repositories, type Category, type Project } from "@/data/portfolio";
+import { transition } from "@/lib/transition";
 import SectionHeading from "./SectionHeading";
+import { Tag, traceClass, useTrace } from "./trace";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const numberOf = (project: Project) => String(projects.indexOf(project) + 1).padStart(2, "0");
+const roleOf = (project: Project) => experience.find((role) => role.id === project.roleId);
+const named = (name: string) => ({ viewTransitionName: name }) as React.CSSProperties;
 
-function Card({ project }: { project: Project }) {
-    const { featured, link } = project;
+function SiteLink({ project }: { project: Project }) {
+    if (!project.link) return <span className="label">Site currently offline</span>;
     return (
-        <motion.article
-            layout="position"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease }}
-            className={`group flex overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-line-strong ${
-                featured ? "flex-col lg:col-span-6 lg:flex-row" : "flex-col lg:col-span-2"
-            }`}
-        >
-            <div className={`overflow-hidden border-line bg-raised ${featured ? "border-b lg:w-[58%] lg:border-b-0 lg:border-r" : "border-b"}`}>
-                <Image
-                    src={project.image.src}
-                    alt={project.image.alt}
-                    width={project.image.width}
-                    height={project.image.height}
-                    className={`h-full w-full object-cover object-top transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.02] ${featured ? "aspect-[2/1] lg:aspect-auto lg:min-h-72" : "aspect-[2/1]"}`}
-                />
-            </div>
-            <div className={`flex flex-1 flex-col ${featured ? "p-6 sm:p-8" : "p-5"}`}>
-                <h3 className={`font-medium tracking-tight ${featured ? "text-2xl" : "text-lg"}`}>{project.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-dim">{project.summary}</p>
-                {project.notes.length > 0 && (
-                    <ul className="mt-4 space-y-2 border-l border-line pl-4 text-sm leading-relaxed text-dim">
-                        {project.notes.map((note) => (
-                            <li key={note}>{note}</li>
-                        ))}
-                    </ul>
-                )}
-                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Stack">
-                    {project.stack.map((item) => (
-                        <li key={item} className="tag">{item}</li>
-                    ))}
-                </ul>
-                <div className="mt-auto pt-3">
-                    {link ? (
-                        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent hover:underline">
-                            Visit site <LuArrowUpRight aria-hidden />
-                            <span className="sr-only">: {project.name}, opens in a new tab</span>
-                        </a>
-                    ) : (
-                        <span className="inline-flex min-h-11 items-center text-sm text-faint">Site currently offline</span>
-                    )}
-                </div>
-            </div>
-        </motion.article>
+        <a href={project.link} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex min-h-11 items-center gap-1 font-mono text-sm text-blue hover:underline">
+            Visit site <LuArrowUpRight aria-hidden />
+            <span className="sr-only">: {project.name}, opens in a new tab</span>
+        </a>
     );
 }
 
 export default function Work() {
+    const { trace } = useTrace();
     const [filter, setFilter] = useState<Category | "all">("all");
+    const [openId, setOpenId] = useState<string | null>(null);
+    const dialog = useRef<HTMLDialogElement>(null);
+
     const shown = projects.filter((project) => filter === "all" || project.categories.includes(filter));
+    const open = projects.find((project) => project.id === openId);
+
+    // The card and the sheet share a transition name, so one grows into the other.
+    const inspect = (id: string) =>
+        transition(() => {
+            setOpenId(id);
+            dialog.current?.showModal();
+        });
+
+    const close = () =>
+        transition(() => {
+            dialog.current?.close();
+            setOpenId(null);
+        });
 
     return (
-        <MotionConfig reducedMotion="user">
-            <section id="work" aria-labelledby="work-title" className="shell py-24 sm:py-32">
-                <SectionHeading id="work-title" title="Selected work" lead="Commerce, video editing and brand sites that I built or worked on" />
+        <section id="work" aria-labelledby="work-title" className="shell py-20 sm:py-28">
+            <SectionHeading id="work-title" number="01" title="Work" lead="A card for each project. Open one to read it, or select a technology to trace it." />
 
-                <div role="group" aria-label="Filter projects" className="mb-8 flex flex-wrap gap-2">
-                    {filters.map((item) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            aria-pressed={filter === item.id}
-                            onClick={() => setFilter(item.id)}
-                            className={`relative min-h-11 rounded-lg border px-4 text-sm transition-colors ${filter === item.id ? "border-transparent text-ink" : "border-line text-dim hover:border-line-strong hover:text-fg"}`}
-                        >
-                            {filter === item.id && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-lg bg-fg" transition={{ duration: 0.3, ease }} />}
-                            <span className="relative">{item.label}</span>
-                        </button>
-                    ))}
-                </div>
-                <p className="sr-only" role="status">{shown.length} projects shown</p>
+            <div role="group" aria-label="Filter projects" className="flex flex-wrap items-end gap-1 border-b border-ink">
+                {filters.map((item) => (
+                    <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={filter === item.id}
+                        onClick={() => transition(() => setFilter(item.id))}
+                        className={`min-h-11 border border-b-0 border-ink px-4 font-mono text-xs transition-colors sm:text-sm ${filter === item.id ? "bg-ink text-card" : "bg-card text-soft hover:text-blue"}`}
+                    >
+                        {item.label}
+                    </button>
+                ))}
+                <p role="status" className="label ml-auto hidden self-center sm:block">
+                    {shown.length} of {projects.length} cards
+                </p>
+            </div>
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                        {shown.map((project) => (
-                            <Card key={project.id} project={project} />
-                        ))}
-                    </AnimatePresence>
-                </div>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((project) => (
+                    <li key={project.id} style={openId === project.id ? undefined : named(`card-${project.id}`)} className={`flex transition-opacity ${traceClass(trace, project.tags)}`}>
+                        <article className={`index-card group relative flex w-full flex-col transition-[transform,box-shadow] duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1 ${trace && project.tags.includes(trace) ? "!border-blue ring-1 ring-blue" : ""}`}>
+                            <p className="flex justify-between gap-4 border-b border-ink px-4 py-2 font-mono text-xs">
+                                <span>No. {numberOf(project)}</span>
+                                <span className="truncate text-muted">{project.kind}</span>
+                            </p>
+                            <Image src={project.image} alt={project.imageAlt} width={1280} height={640} className="proof aspect-[2/1] w-full border-b border-rule object-cover object-top" />
+                            <div className="flex flex-1 flex-col p-4">
+                                <h3 className="font-display text-2xl leading-tight">
+                                    <button type="button" onClick={() => inspect(project.id)} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 group-hover:text-blue">
+                                        {project.name}
+                                    </button>
+                                </h3>
+                                <p className="mt-2 text-sm leading-relaxed text-soft">{project.summary}</p>
+                                {project.tags.length > 0 && (
+                                    <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-1.5">
+                                        {project.tags.map((tag) => (
+                                            <li key={tag}>
+                                                <Tag tag={tag} />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                                    <span aria-hidden className="font-mono text-xs text-muted">Open card +</span>
+                                    <SiteLink project={project} />
+                                </div>
+                            </div>
+                            {/* Rod hole, as on a library catalog card. */}
+                            <span aria-hidden className="mx-auto mb-2 size-3 rounded-full border border-ink bg-paper" />
+                        </article>
+                    </li>
+                ))}
+            </ul>
 
-                <a
-                    href={repositories.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-line px-6 py-4 transition-colors hover:border-accent hover:bg-surface"
-                >
-                    <span>
-                        <span className="block font-medium">GitHub</span>
-                        <span className="block text-sm text-dim">{repositories.summary}</span>
-                    </span>
-                    <LuArrowUpRight aria-hidden className="shrink-0 text-accent" />
-                </a>
-            </section>
-        </MotionConfig>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="mt-8 flex min-h-16 items-center justify-between gap-4 border-y border-ink py-4 hover:text-blue">
+                <span>
+                    <span className="block font-display text-xl">GitHub</span>
+                    <span className="block text-sm text-soft">{repositories}</span>
+                </span>
+                <LuArrowUpRight aria-hidden className="shrink-0" />
+            </a>
+
+            <dialog
+                ref={dialog}
+                aria-labelledby="sheet-title"
+                onCancel={(event) => {
+                    event.preventDefault();
+                    close();
+                }}
+                onClose={() => setOpenId(null)}
+                onClick={(event) => event.target === dialog.current && close()}
+                onKeyDown={(event) => event.key === "Escape" && event.stopPropagation()}
+                style={open ? named(`card-${open.id}`) : undefined}
+                className="max-h-[90svh] w-[min(46rem,calc(100%-1.5rem))] overflow-y-auto border border-ink bg-card p-0 text-ink shadow-lift backdrop:bg-ink/60 focus-visible:outline-none"
+            >
+                {open && (
+                    <div>
+                        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink bg-card pl-5">
+                            <span className="font-mono text-xs">
+                                No. {numberOf(open)} · {open.kind}
+                            </span>
+                            <button type="button" onClick={close} aria-label="Close card" className="flex size-12 items-center justify-center border-l border-ink hover:bg-ink hover:text-card">
+                                <LuX aria-hidden />
+                            </button>
+                        </div>
+                        <Image src={open.image} alt={open.imageAlt} width={1280} height={640} className="w-full border-b border-rule" />
+                        <div className="p-5 sm:p-8">
+                            <h3 id="sheet-title" className="font-display text-3xl sm:text-4xl">{open.name}</h3>
+                            <p className="mt-3 text-lg leading-relaxed text-soft">{open.summary}</p>
+                            {open.notes.length > 0 && (
+                                <ul className="mt-5 border-t border-ink">
+                                    {open.notes.map((note) => (
+                                        <li key={note} className="border-b border-rule py-3 leading-relaxed text-soft">{note}</li>
+                                    ))}
+                                </ul>
+                            )}
+                            {open.tags.length > 0 && (
+                                <ul aria-label="Technologies" className="mt-5 flex flex-wrap gap-1.5">
+                                    {open.tags.map((tag) => (
+                                        <li key={tag}>
+                                            <Tag tag={tag} onPick={close} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                                <SiteLink project={open} />
+                                {roleOf(open) && (
+                                    <a href={`#${open.roleId}`} onClick={() => { dialog.current?.close(); setOpenId(null); }} className="inline-flex min-h-11 items-center font-mono text-sm text-blue hover:underline">
+                                        See the role: {roleOf(open)!.company}
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </dialog>
+        </section>
     );
 }

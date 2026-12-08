@@ -5,22 +5,23 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
-                ink: "#0B0D10",
-                surface: "#111419",
-                raised: "#181C23",
-                line: "rgba(237, 240, 243, 0.09)",
-                "line-strong": "rgba(237, 240, 243, 0.18)",
-                fg: "#EDF0F3",
-                dim: "#A9B1BC",
-                faint: "#838D9A",
-                accent: "#4DA3F0", // lighter step of the logo blue, for contrast on dark
+                paper: "#F1EDE1",
+                card: "#FBF9F2",
+                ink: "#1C1A16",
+                soft: "#46423A",
+                muted: "#635D50",
+                rule: "#CDC4AF",
+                blue: "#0A559C", // deeper step of the logo blue
+                red: "#A8341C", // second print ink, only for what is current
             },
             fontFamily: {
+                display: ["var(--font-display)", "Georgia", "serif"],
                 sans: ["var(--font-sans)", "system-ui", "sans-serif"],
                 mono: ["var(--font-mono)", "ui-monospace", "monospace"],
             },
-            transitionTimingFunction: {
-                out: "cubic-bezier(0.22, 1, 0.36, 1)",
+            boxShadow: {
+                card: "3px 3px 0 0 rgba(28, 26, 22, 0.12)",
+                lift: "6px 6px 0 0 rgba(28, 26, 22, 0.16)",
             },
         },
     },

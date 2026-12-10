@@ -25,6 +25,8 @@ const config: Config = {
             },
         },
     },
+    // Hover styles only on devices that hover, so touch never gets a stuck hover.
+    future: { hoverOnlyWhenSupported: true },
     plugins: [],
 };
 

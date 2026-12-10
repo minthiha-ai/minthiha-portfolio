@@ -56,8 +56,10 @@ export default function Work() {
                         type="button"
                         aria-pressed={filter === item.id}
                         onClick={() => transition(() => setFilter(item.id))}
-                        className={`min-h-11 border border-b-0 border-ink px-4 font-mono text-xs transition-colors sm:text-sm ${filter === item.id ? "bg-ink text-card" : "bg-card text-soft hover:text-blue"}`}
+                        className={`relative isolate min-h-11 border border-b-0 border-ink px-4 font-mono text-xs transition-colors motion-safe:active:translate-y-px sm:text-sm ${filter === item.id ? "text-card" : "bg-card text-soft hover:text-blue"}`}
                     >
+                        {/* One block of ink, shared by name, so the active tab slides from tab to tab. */}
+                        {filter === item.id && <span aria-hidden className="ink-in absolute -inset-px -z-10 bg-ink" style={named("filter-ink")} />}
                         {item.label}
                     </button>
                 ))}
@@ -68,8 +70,8 @@ export default function Work() {
 
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {shown.map((project) => (
-                    <li key={project.id} style={openId === project.id ? undefined : named(`card-${project.id}`)} className={`flex transition-opacity ${traceClass(trace, project.tags)}`}>
-                        <article className={`index-card group relative flex w-full flex-col transition-[transform,box-shadow] duration-200 hover:shadow-lift motion-safe:hover:-translate-y-1 ${trace && project.tags.includes(trace) ? "!border-blue ring-1 ring-blue" : ""}`}>
+                    <li key={project.id} data-match={trace && project.tags.includes(trace) ? "" : undefined} style={openId === project.id ? undefined : named(`card-${project.id}`)} className={`flex motion-safe:transition-opacity motion-safe:duration-300 ${traceClass(trace, project.tags)}`}>
+                        <article className={`index-card group relative flex w-full flex-col transition-[transform,box-shadow] duration-200 ease-out hover:shadow-lift motion-safe:hover:-translate-y-1 motion-safe:active:translate-y-0 ${trace && project.tags.includes(trace) ? "!border-blue ring-1 ring-blue" : ""}`}>
                             <p className="flex justify-between gap-4 border-b border-ink px-4 py-2 font-mono text-xs">
                                 <span>No. {numberOf(project)}</span>
                                 <span className="truncate text-muted">{project.kind}</span>
@@ -122,7 +124,7 @@ export default function Work() {
                 onClick={(event) => event.target === dialog.current && close()}
                 onKeyDown={(event) => event.key === "Escape" && event.stopPropagation()}
                 style={open ? named(`card-${open.id}`) : undefined}
-                className="max-h-[90svh] w-[min(46rem,calc(100%-1.5rem))] overflow-y-auto border border-ink bg-card p-0 text-ink shadow-lift backdrop:bg-ink/60 focus-visible:outline-none"
+                className="sheet max-h-[90svh] w-[min(46rem,calc(100%-1.5rem))] overflow-y-auto border border-ink bg-card p-0 text-ink shadow-lift backdrop:bg-ink/60 focus-visible:outline-none"
             >
                 {open && (
                     <div>

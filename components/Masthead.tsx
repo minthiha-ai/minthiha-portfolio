@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 import { experience, profile, sections } from "@/data/portfolio";
 import { LATEST_YEAR } from "@/lib/timeline";
+import { useReading } from "./reading";
 
 // Mechanical counter: each digit is a column of 0-9 moved with transform.
-function Counter({ value }: { value: number }) {
+function Counter({ value, preview }: { value: number; preview: boolean }) {
     return (
-        <span aria-hidden className="flex h-[22px] items-start overflow-hidden border border-ink bg-card px-1 font-mono text-sm leading-5 tabular-nums">
+        <span aria-hidden className={`flex h-[22px] items-start overflow-hidden border bg-card px-1 font-mono text-sm leading-5 tabular-nums transition-colors duration-200 ${preview ? "border-blue text-blue" : "border-ink"}`}>
             {String(value).split("").map((digit, i) => (
                 <span key={i} className="digit flex flex-col" style={{ transform: `translateY(-${Number(digit) * 10}%)` }}>
                     {Array.from({ length: 10 }, (_, n) => (
@@ -22,35 +22,13 @@ function Counter({ value }: { value: number }) {
 }
 
 export default function Masthead() {
-    const [active, setActive] = useState("");
-    const [year, setYear] = useState(LATEST_YEAR);
+    const { section, readingId, hoverId, jumpId } = useReading();
 
-    // The section being read, and the year of the record entry being read.
-    useEffect(() => {
-        let frame = 0;
-        const measure = () => {
-            frame = 0;
-            const line = window.innerHeight * 0.45;
-            const passed = (id: string) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line;
-            const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-            const current = atEnd ? "contact" : [...sections].reverse().find((section) => passed(section.id))?.id ?? "";
-            setActive(current);
-            // Entries are listed newest first, so the last one passed is the one being read.
-            const reading = current === "record" ? [...experience].reverse().find((role) => passed(role.id)) : undefined;
-            setYear(reading ? Number(reading.start.slice(0, 4)) : LATEST_YEAR);
-        };
-        const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(measure);
-        };
-        measure();
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
-        };
-    }, []);
+    // The year follows what is pointed at, then what is being scrolled to, then what is being read.
+    const pointed = hoverId ?? jumpId;
+    const role = experience.find((item) => item.id === (pointed ?? readingId));
+    const year = role ? Number(role.start.slice(0, 4)) : LATEST_YEAR;
+    const active = section;
 
     return (
         <header className="sticky top-0 z-50 border-b border-ink bg-paper">
@@ -62,7 +40,7 @@ export default function Masthead() {
 
                 <p className="flex items-center gap-2 sm:order-last">
                     <span className="label">Year</span>
-                    <Counter value={year} />
+                    <Counter value={year} preview={Boolean(pointed)} />
                 </p>
 
                 <nav aria-label="Main" className="-mx-5 w-[calc(100%+2.5rem)] border-t border-rule sm:mx-0 sm:ml-auto sm:w-auto sm:border-0">
@@ -72,7 +50,7 @@ export default function Masthead() {
                                 <a
                                     href={`#${section.id}`}
                                     aria-current={active === section.id ? "true" : undefined}
-                                    className={`flex min-h-11 items-center justify-center gap-1.5 px-3 font-mono text-xs transition-colors sm:text-sm ${active === section.id ? "bg-ink text-card" : "text-soft hover:text-blue"}`}
+                                    className={`flex min-h-11 items-center justify-center gap-1.5 px-3 font-mono text-xs transition-colors active:bg-rule sm:text-sm ${active === section.id ? "bg-ink text-card active:bg-ink" : "text-soft hover:text-blue"}`}
                                 >
                                     <span className={active === section.id ? "" : "text-muted"}>{section.number}</span>
                                     {section.label}

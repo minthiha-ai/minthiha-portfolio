@@ -1,10 +1,14 @@
 "use client";
 
 import { bars, formatRange, years } from "@/lib/timeline";
+import { useReading } from "./reading";
 import { traceClass, useTrace } from "./trace";
 
 export default function CareerChart() {
     const { trace } = useTrace();
+    const { hoverId, readingId, section, link } = useReading();
+    // A bar is lit when it is pointed at, or, with nothing pointed at, when its entry is being read.
+    const lit = (id: string) => (hoverId ? hoverId === id : section === "record" && readingId === id);
 
     return (
         <figure className="index-card">
@@ -15,12 +19,12 @@ export default function CareerChart() {
             <div className="graph px-4 py-3">
                 <ul>
                     {bars.map(({ role, left, width }, i) => (
-                        <li key={role.id} className={`transition-opacity ${traceClass(trace, role.tags)}`}>
+                        <li key={role.id} {...link(role.id)} className={`motion-safe:transition-opacity motion-safe:duration-300 ${traceClass(trace, role.tags)}`}>
                             <a href={`#${role.id}`} className="group grid min-h-11 grid-cols-[6.5rem_1fr] items-center gap-2">
-                                <span className="truncate font-mono text-xs group-hover:text-blue">{role.short}</span>
+                                <span className={`truncate font-mono text-xs transition-colors duration-200 ${lit(role.id) ? "text-blue" : ""}`}>{role.short}</span>
                                 <span className="relative block h-4">
                                     <span
-                                        className={`draw absolute inset-y-0 border border-ink ${role.end ? "bg-blue" : "bg-red"} transition-transform group-hover:-translate-y-0.5`}
+                                        className={`draw absolute inset-y-0 border border-ink ${role.end ? "bg-blue" : "bg-red"} transition-[transform,box-shadow] duration-200 ease-out ${lit(role.id) ? "shadow-card motion-safe:-translate-y-0.5" : ""}`}
                                         style={{ left: `${left * 100}%`, width: `${width * 100}%`, animationDelay: `${250 + i * 110}ms` }}
                                     />
                                 </span>

@@ -45,11 +45,11 @@
     }
 
     .btn-primary {
-        @apply btn bg-ink text-card shadow-card hover:border-blue hover:bg-blue active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
+        @apply btn bg-ink text-card shadow-card hover:border-blue hover:bg-blue motion-safe:active:translate-x-[3px] motion-safe:active:translate-y-[3px] active:shadow-none;
     }
 
     .btn-secondary {
-        @apply btn bg-card text-ink shadow-card hover:text-blue active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
+        @apply btn bg-card text-ink shadow-card hover:text-blue motion-safe:active:translate-x-[3px] motion-safe:active:translate-y-[3px] active:shadow-none;
     }
 
     .index-card {
@@ -75,8 +75,28 @@
     filter: none;
 }
 
+/* Touch has no hover: the proof develops as the card scrolls into view, where that is supported. */
 @media (hover: none) {
     .proof {
+        filter: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .proof {
+                animation: develop linear both;
+                animation-timeline: view();
+                animation-range: entry 15% entry 90%;
+            }
+        }
+    }
+}
+
+@keyframes develop {
+    from {
+        filter: grayscale(1) sepia(0.25) contrast(0.95);
+    }
+    to {
         filter: none;
     }
 }
@@ -93,6 +113,28 @@ li:target .record-body {
 ::view-transition-group(*) {
     animation-duration: 0.45s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A jumped-to or traced entry is marked, then settles. */
+[data-hit] .index-card,
+.record-body[data-flash] {
+    outline: 2px solid #0a559c;
+    outline-offset: 3px;
+}
+
+@keyframes flash {
+    from {
+        box-shadow: 0 0 0 0 rgba(10, 85, 156, 0.45), 3px 3px 0 0 rgba(28, 26, 22, 0.12);
+    }
+    to {
+        box-shadow: 0 0 0 16px rgba(10, 85, 156, 0), 3px 3px 0 0 rgba(28, 26, 22, 0.12);
+    }
+}
+
+@keyframes wipe {
+    from {
+        transform: scaleX(0);
+    }
 }
 
 @keyframes rise {
@@ -124,6 +166,11 @@ li:target .record-body {
         animation: draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    [data-hit] .index-card,
+    .record-body[data-flash] {
+        animation: flash 1.2s ease-out both;
+    }
+
     .reveal {
         transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -131,6 +178,54 @@ li:target .record-body {
     .reveal[data-hidden="true"] {
         opacity: 0;
         transform: translateY(16px);
+    }
+}
+
+/* The sliding tab and the card sheet use View Transitions. Without them, a quick wipe and a rise and fade. */
+::view-transition-group(filter-ink) {
+    animation-duration: 0.35s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports not (view-transition-name: none) {
+        .ink-in {
+            transform-origin: left;
+            animation: wipe 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .sheet {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.2s ease-in, transform 0.2s ease-in, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+        }
+
+        .sheet[open] {
+            opacity: 1;
+            transform: none;
+            transition-duration: 0.3s;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .sheet::backdrop {
+            opacity: 0;
+            transition: opacity 0.2s ease-in, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+        }
+
+        .sheet[open]::backdrop {
+            opacity: 1;
+            transition-duration: 0.3s;
+        }
+
+        @starting-style {
+            .sheet[open] {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            .sheet[open]::backdrop {
+                opacity: 0;
+            }
+        }
     }
 }
 

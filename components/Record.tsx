@@ -4,10 +4,12 @@ import { experience, projects } from "@/data/portfolio";
 import { formatRange } from "@/lib/timeline";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import { useReading } from "./reading";
 import { Tag, traceClass, useTrace } from "./trace";
 
 export default function Record() {
     const { trace } = useTrace();
+    const { hoverId, flashId, link } = useReading();
 
     return (
         <section id="record" aria-labelledby="record-title" className="shell py-20 sm:py-28">
@@ -16,7 +18,7 @@ export default function Record() {
                 {experience.map((role) => {
                     const related = projects.filter((project) => project.roleId === role.id);
                     return (
-                        <li key={role.id} id={role.id} className={`grid gap-4 py-6 transition-opacity md:grid-cols-[8rem_1fr] md:gap-8 ${traceClass(trace, role.tags)}`}>
+                        <li key={role.id} id={role.id} {...link(role.id)} data-match={trace && role.tags.includes(trace) ? "" : undefined} className={`grid gap-4 py-6 motion-safe:transition-opacity motion-safe:duration-300 md:grid-cols-[8rem_1fr] md:gap-8 ${traceClass(trace, role.tags)}`}>
                             <div className="md:sticky md:top-24 md:self-start">
                                 <p className="font-display text-4xl leading-none">{role.start.slice(0, 4)}</p>
                                 <p className="label mt-2">{formatRange(role)}</p>
@@ -25,7 +27,7 @@ export default function Record() {
                                 )}
                             </div>
                             <Reveal>
-                                <div className={`record-body index-card p-5 sm:p-7 ${trace && role.tags.includes(trace) ? "!border-blue ring-1 ring-blue" : ""}`}>
+                                <div data-flash={flashId === role.id ? "" : undefined} className={`record-body index-card p-5 motion-safe:transition-[box-shadow,border-color] motion-safe:duration-300 sm:p-7 ${hoverId === role.id ? "!border-blue shadow-lift" : ""} ${trace && role.tags.includes(trace) ? "!border-blue ring-1 ring-blue" : ""}`}>
                                     <h3 className="font-display text-2xl leading-tight sm:text-3xl">{role.role}</h3>
                                     <p className="mt-1 font-mono text-sm text-muted">
                                         {role.company}
